@@ -76,6 +76,14 @@ uv venv && source .venv/bin/activate
 uv pip install -e "./lerobot[dataset,training,feetech]"
 ```
 
-Datasets and checkpoints: *(Hugging Face Hub links — TODO)*
+Datasets (LeRobot format, top + wrist cameras, 30 fps):
+
+| Dataset | Episodes | Used for |
+|---|---|---|
+| [so101-pick-bin-baseline](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-baseline) | 47 | Baseline policy |
+| [so101-pick-bin-targeted](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-targeted) | 20 | Demos targeted at baseline failures |
+| [so101-pick-bin-baseline-plus-targeted](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-baseline-plus-targeted) | 67 | + Targeted policy |
+
+Checkpoints: *(TODO)*
 
 Step-by-step eval procedure: [EVAL.md](EVAL.md).
