@@ -1,0 +1,8 @@
+.venv/
+lerobot/
+outputs/
+__pycache__/
+tools/overlay.png
+logs_handoff.txt
+data/
+.DS_Store

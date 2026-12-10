@@ -1,0 +1,21 @@
+trial,episode,start_pos,cyl_px_x,cyl_px_y,success,stage,failure_mode,notes
+1,0,left-mid,182,276,no,reach,missed_grasp,hovered/pecked at cylinder for 18 s; never closed on it; arm still out at end
+2,1,left-mid,181,278,yes,return,,in bowl; back at rest 12.6 s
+3,2,right-mid,366,289,yes,return,,in bowl; back at rest 15.3 s
+4,3,left-near-base,167,328,no,reach,missed_grasp,hovered beside cylinder whole trial
+5,4,left-far,147,229,no,reach,missed_grasp,returned to rest empty at 12.3 s then went out again
+6,5,left-mid,143,295,no,reach,missed_grasp,swung to bowl empty-handed at end
+7,6,right-far-side,477,352,yes,return,,"in bowl; back at rest 13.3 s (hand removed cylinder at 18 s, arm then re-moved)"
+8,7,right-near-base,383,385,no,reach,missed_grasp,hovered over cylinder close to base whole trial
+9,8,right-far,437,238,no,reach,missed_grasp,furthest from any demo (52 px); never got gripper around it
+10,9,center-next-to-gripper,325,279,no,reach,missed_grasp,went to bowl empty-handed; returned 15.4 s then retried
+11,10,right-mid,362,322,yes,return,,in bowl; back at rest 15.2 s
+12,11,left-mid,183,273,yes,return,,in bowl; back at rest 12.9 s
+13,12,left-far-side,96,303,no,reach,missed_grasp,"repeated attempts, arm still out at end"
+14,13,left-mid,131,266,yes,return,,in bowl; back at rest 12.9 s
+15,14,left-near-base,149,341,no,reach,missed_grasp,"arm folded over cylinder, never closed on it"
+16,15,left-near-base,154,352,no,reach,missed_grasp,"arm folded over cylinder, nudged it"
+17,16,left-far,192,218,no,reach,missed_grasp,returned to rest empty at 11.6 s then went out again
+18,17,left-mid,118,277,yes,return,,in bowl; back at rest 13.6 s
+19,18,left-near-base,123,349,yes,return,,in bowl; back at rest 13.2 s
+20,19,right-far-side,477,358,no,reach,missed_grasp,"hovered, then swung to bowl empty-handed"
