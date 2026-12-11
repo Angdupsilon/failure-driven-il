@@ -13,8 +13,9 @@ Commands (run them in a terminal at the robot; eval/collect ask you to press Ent
                                        p01, p02, ... (fingertips on the table at a start spot)
     show                         print taught positions and the derived workspace box
     run POS                      one pick-and-place from start spot POS (no recording)
-    eval [--positions p01,p02] [--out FILE]
-                                 one trial per position, manual reset between trials
+    eval [--positions p01,p02] [--out FILE] [--no-video]
+                                 one trial per position, manual reset between trials; records
+                                 the top/front cameras to FILE-minus-.csv_{top,front}.mp4
     collect --episodes N [--cams top=PATH,front=PATH] [--out DIR] [--auto-reset]
                                  record N scripted episodes (cameras + state + action) for ACT.
                                  Default cameras: overhead D455 colour as `top`, front D436
@@ -50,6 +51,7 @@ DEFAULT_CAMS = ("top=/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2.4:1.3-video-index
 FPS = 30                 # control/record loop rate
 SPEED_FREE = 0.20        # m/s, moves in free space
 SPEED_NEAR = 0.05        # m/s, descents near the table / bowl
+SPEED_LIFT = 0.10        # m/s, straight up after a grasp or a release (moves away from contact)
 APPROACH_DZ = 0.15       # approach height above the table (m)
 GRASP_DZ = 0.015         # fingertip height above the table when grasping
 TOP_CONTACT_DZ = 0.03    # contact above this height = landed on the object's top
@@ -372,7 +374,7 @@ def pick_place_plan(rig, obj_xy, bowl, cyl_d, out):
     rig.phase = "lift"
     up = rig.target.copy()
     up[2] = ws.table_z + APPROACH_DZ
-    yield from rig.move(up, SPEED_NEAR)
+    yield from rig.move(up, SPEED_LIFT)
     out["stage"] = "lift"
 
     rig.phase = "transport"
@@ -388,7 +390,7 @@ def pick_place_plan(rig, obj_xy, bowl, cyl_d, out):
     rig.phase = "retreat"
     up = rig.target.copy()
     up[2] = bowl[2] + APPROACH_DZ
-    yield from rig.move(up, SPEED_NEAR)
+    yield from rig.move(up, SPEED_LIFT)
     rig.lo_z = None
     rig.phase = "home"
     yield from rig.move(home, SPEED_FREE)
@@ -574,6 +576,36 @@ def cmd_run(a):
     log(f"run {a.pos}: {json.dumps(out)}")
 
 
+def start_video(prefix):
+    """Run record_cams.py in its own low-priority process (no GIL sharing with the control
+    loop). Returns the process, or None if it could not start."""
+    import subprocess
+    script = os.path.join(HERE, "record_cams.py")
+    os.makedirs(os.path.dirname(prefix), exist_ok=True)
+    logf = open(prefix + "_rec.log", "w")
+    proc = subprocess.Popen([sys.executable, script, "--out", prefix],
+                            stdout=logf, stderr=subprocess.STDOUT)
+    time.sleep(3)  # cameras need ~1 s to open; fail early rather than mid-eval
+    if proc.poll() is not None:
+        log(f"  WARNING: video recorder exited (see {prefix}_rec.log); eval continues "
+            "without video")
+        return None
+    log(f"  recording video -> {prefix}_top.mp4, {prefix}_front.mp4")
+    return proc
+
+
+def stop_video(proc):
+    import signal
+    if proc is None:
+        return
+    proc.send_signal(signal.SIGINT)
+    try:
+        proc.wait(timeout=15)
+    except Exception:  # noqa: BLE001
+        proc.kill()
+    log("  video recorder stopped")
+
+
 def cmd_eval(a):
     import csv
     taught, ws, cyl_d = setup()
@@ -582,17 +614,21 @@ def cmd_eval(a):
     panda = connect()
     rig = make_rig(panda, ws)
     rows = []
-    for i, name in enumerate(names):
-        ans = input(f"[{i + 1}/{len(names)}] Put the cylinder on {name}, then Enter "
-                    "(s = skip, q = quit): ").strip().lower()
-        if ans == "q":
-            break
-        if ans == "s":
-            continue
-        out = one_trial(panda, rig, taught, cyl_d, name)
-        log(f"eval {name}: {json.dumps(out)}")
-        rows.append(out)
-        input("  Remove the cylinder from the bowl, then Enter: ")
+    video = None if a.no_video else start_video(os.path.splitext(os.path.abspath(a.out))[0])
+    try:
+        for i, name in enumerate(names):
+            ans = input(f"[{i + 1}/{len(names)}] Put the cylinder on {name}, then Enter "
+                        "(s = skip, q = quit): ").strip().lower()
+            if ans == "q":
+                break
+            if ans == "s":
+                continue
+            out = one_trial(panda, rig, taught, cyl_d, name)
+            log(f"eval {name}: {json.dumps(out)}")
+            rows.append(out)
+            input("  Remove the cylinder from the bowl, then Enter: ")
+    finally:
+        stop_video(video)
     keys = ["position", "stage", "retries", "top_contacts", "grasp_width",
             "held_before_release", "duration_s", "auto_success", "error"]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -671,6 +707,8 @@ def main():
     s = sub.add_parser("eval")
     s.add_argument("--positions", default="")
     s.add_argument("--out", default=os.path.join(HERE, "results", "scripted_eval.csv"))
+    s.add_argument("--no-video", action="store_true",
+                   help="don't record the top/front cameras (default: record next to --out)")
     s = sub.add_parser("collect")
     s.add_argument("--episodes", type=int, required=True)
     s.add_argument("--cams", default=DEFAULT_CAMS)

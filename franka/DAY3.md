@@ -51,3 +51,21 @@ For the 60–90 s video, you need:
 ## 5. Send back
 Put `results/*.csv`, `runs.log` and the phone clips in the Mac repo (`franka/results/`, `media/`).
 Claude then fills in the README Franka section and the video cut.
+
+## Notes from the run (Dec 11 afternoon)
+- Camera correction: `top` (usb-0:2.4 → video6) is **wrist-mounted**, not overhead; it moves with
+  the gripper. `front` (usb-0:1 → video12) is fixed at the far end of the table and sees the
+  whole desk, small. The `top` name and the "overhead" comments in pickplace.py/record_cams.py
+  are kept as-is so the PC copies keep their md5s.
+- The front view shows a person working at the back desk: crop or blur before sharing clips.
+- `cyl_d` is 0.032: the finger add-on reads ~32 mm on the 4 cm cylinder (26–29 mm at 30 N).
+- p03/p04 were re-taught around the cylinder and marked with tape.
+- SPEED_LIFT 0.10 m/s for the post-grasp lift and post-release retreat; trials now 16–17.5 s.
+- `eval` records both cameras itself (record_cams.py in a subprocess) next to the CSV.
+- Pass 1 was saved as `results/scriped_eval_1.*` (typo). Score by eye: 4/5; p03 slipped out of
+  an off-centre grasp on the cylinder's curved side.
+- Pass 2 (`results/scripted_eval_2.*`): 5/5 auto_success, 5/5 in the bowl by eye, 16.6–17.4 s.
+- **Final scripted eval: 9/10 in the bowl** (5 spots × 2 passes, 20 s limit, 0 retries in
+  all 10 trials). Only miss: pass 1 p03, off-centre grasp slipped out. CSV copies in
+  `franka/results/` (pass 1 renamed from the PC's `scriped_eval_1.csv`).
+- After pass 2 the front camera was lowered and tilted down; pass 1/2 front videos use the old angle.
