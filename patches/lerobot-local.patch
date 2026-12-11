@@ -1,0 +1,41 @@
+diff --git a/src/lerobot/rollout/strategies/episodic.py b/src/lerobot/rollout/strategies/episodic.py
+index e8b5fbe..66c1cb1 100644
+--- a/src/lerobot/rollout/strategies/episodic.py
++++ b/src/lerobot/rollout/strategies/episodic.py
+@@ -143,6 +143,9 @@ class EpisodicStrategy(RolloutStrategy):
+                         break
+ 
+                     self._start_episode(robot, timer)
++                    # Local patch: drop a stray "next" key pressed during the previous
++                    # save/reset, so it cannot end this episode at its first tick.
++                    events["exit_early"] = False
+ 
+                     log_say(f"Recording episode {dataset.num_episodes}", play_sounds)
+                     self._policy_loop(
+@@ -218,6 +221,11 @@ class EpisodicStrategy(RolloutStrategy):
+ 
+                         continue
+ 
++                    # Local patch: an episode with no frames is re-run instead of crashing save_episode.
++                    if not dataset.has_pending_frames():
++                        logger.warning("Episode has no frames; re-running it instead of saving.")
++                        continue
++
+                     dataset.save_episode()
+                     recorded_episodes += 1
+                     timer.log_episode_summary(f"episode {dataset.num_episodes}")
+diff --git a/src/lerobot/utils/keyboard_input.py b/src/lerobot/utils/keyboard_input.py
+index 95009f7..96e6f45 100644
+--- a/src/lerobot/utils/keyboard_input.py
++++ b/src/lerobot/utils/keyboard_input.py
+@@ -126,6 +126,10 @@ def pynput_can_capture() -> bool:
+     """
+     if not _pynput_available:
+         return False
++    # Local patch: LEROBOT_KEYBOARD=terminal forces the terminal backend, so keys only
++    # count while the recording terminal is focused (pynput hears every app system-wide).
++    if os.environ.get("LEROBOT_KEYBOARD", "").lower() == "terminal":
++        return False
+     if platform.system() == "Linux":
+         return not is_headless() and not is_wayland()
+     return True

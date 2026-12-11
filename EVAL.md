@@ -45,3 +45,41 @@ The inference latency for each action chunk is logged every 5 s in `logs/eval_ba
 ```bash
 grep "Rollout:" logs/eval_baseline.log
 ```
+
+## Day 3: retrained policy (act_v3trim_67ep, 80k steps)
+
+Same setup, same 20 s limit, same 20 cylinder positions as the baseline.
+Before trial N, place the cylinder as in `eval/positions/trial_NN.png` (overview: `eval/positions/all_trials.png`).
+
+```
+python tools/check_camera.py
+```
+
+```
+lerobot-rollout --strategy.type=episodic --policy.path=outputs/act_v3trim_67ep/pretrained_model --policy.device=mps --robot.type=so101_follower --robot.port=/dev/tty.usbmodem5B7B0154811 --robot.id=follower --robot.cameras="{ top: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" --dataset.repo_id=local/rollout_eval_act_v3trim_67ep --dataset.root=data/rollout_eval_act_v3trim_67ep --dataset.single_task="Pick up the object and place it in the bowl" --dataset.num_episodes=20 --dataset.episode_time_s=20 --dataset.reset_time_s=60 --dataset.push_to_hub=false --dataset.no_stamp=true --display_data=false 2>&1 | tee logs/eval_targeted.log
+```
+
+## Day 3b: early-open retrains (80k steps each)
+
+- **A** `act_v4a_87ep`: 47 original + 20 late-open + 20 early-open demos
+- **B** `act_v4b_67ep`: 47 original + 20 early-open demos
+
+Place the cylinder at `eval/positions/trial_01.png` … `trial_20.png`, in order, for both runs. Keys only work in the focused terminal (`LEROBOT_KEYBOARD=terminal`).
+
+```bash
+LEROBOT_KEYBOARD=terminal lerobot-rollout --strategy.type=episodic --policy.path=outputs/act_v4a_87ep/pretrained_model --policy.device=mps --robot.type=so101_follower --robot.port=/dev/tty.usbmodem5B7B0154811 --robot.id=follower --robot.cameras="{ top: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" --dataset.repo_id=local/rollout_eval_act_v4a_87ep --dataset.root=data/rollout_eval_act_v4a_87ep --dataset.single_task="Pick up the object and place it in the bowl" --dataset.num_episodes=20 --dataset.episode_time_s=20 --dataset.reset_time_s=60 --dataset.push_to_hub=false --dataset.no_stamp=true --display_data=false 2>&1 | tee logs/eval_v4a.log
+```
+
+```bash
+LEROBOT_KEYBOARD=terminal lerobot-rollout --strategy.type=episodic --policy.path=outputs/act_v4b_67ep/pretrained_model --policy.device=mps --robot.type=so101_follower --robot.port=/dev/tty.usbmodem5B7B0154811 --robot.id=follower --robot.cameras="{ top: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" --dataset.repo_id=local/rollout_eval_act_v4b_67ep --dataset.root=data/rollout_eval_act_v4b_67ep --dataset.single_task="Pick up the object and place it in the bowl" --dataset.num_episodes=20 --dataset.streaming_encoding=true --dataset.episode_time_s=20 --dataset.reset_time_s=60 --dataset.push_to_hub=false --dataset.no_stamp=true --display_data=false 2>&1 | tee logs/eval_v4b.log
+```
+
+Eval A crashed after trial 4 (a double → press made trial 5 record zero frames; saving it raised ValueError). Trials 1–4 are saved in `data/rollout_eval_act_v4a_87ep`. `episodic.py` is now patched (stray → presses are dropped at episode start; empty episodes re-run). Finish trials 5–20:
+
+```bash
+LEROBOT_KEYBOARD=terminal lerobot-rollout --strategy.type=episodic --policy.path=outputs/act_v4a_87ep/pretrained_model --policy.device=mps --robot.type=so101_follower --robot.port=/dev/tty.usbmodem5B7B0154811 --robot.id=follower --robot.cameras="{ top: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}" --dataset.repo_id=local/rollout_eval_act_v4a_87ep_part2 --dataset.root=data/rollout_eval_act_v4a_87ep_part2 --dataset.single_task="Pick up the object and place it in the bowl" --dataset.num_episodes=16 --dataset.video_encoding_batch_size=16 --dataset.episode_time_s=20 --dataset.reset_time_s=60 --dataset.push_to_hub=false --dataset.no_stamp=true --display_data=false 2>&1 | tee logs/eval_v4a_part2.log
+```
+
+Faster resets: `--dataset.video_encoding_batch_size=N` (added to the part2 and B commands) defers video encoding to the end of the run. Between trials only the episode data is written (a few s) instead of ~30 s of AV1 encoding. The control loop is unchanged (frames are still written as PNGs during the episode). Expect a few minutes of encoding after the last trial — let it finish.
+
+**Do not use `--dataset.video_encoding_batch_size`.** It crashed at the end of A part2 (`meta.episodes` is None for a new dataset → TypeError), leaving PNGs unencoded. Recovered with `tools/encode_pending_videos.py`. Trial 5 (part2 ep 0) top-camera video was lost during recovery and replaced by black frames; wrist video and joint data are intact. Eval B uses `--dataset.streaming_encoding=true` instead (encodes during the episode; save is near-instant).

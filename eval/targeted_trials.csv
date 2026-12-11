@@ -1,0 +1,21 @@
+trial,episode,start_pos,cyl_px_x,cyl_px_y,success,open_lift_deg,open_timing,failure_mode,notes
+1,0,right-mid,414,257,no,21,late,pushed_by_jaws,opened beside cylinder at table height; jaws pushed it out of the wrist view; never grasped
+2,1,right-mid,401,304,no,7,late,pushed_by_jaws,opened low next to cylinder; cylinder slid toward gripper side; empty swings
+3,2,right-mid,376,300,no,-21,late,missed_grasp,opened low; pecked; empty trips toward bowl
+4,3,right-mid,431,329,no,-79,early,missed_grasp,opened early but hovered right of cylinder; closed on air
+5,4,left-near-base,172,320,yes,-23,late,,in bowl; back at rest ~12 s
+6,5,left-near-base,121,366,no,-14,late,pushed_by_jaws,opened low beside cylinder; repeated pecks; arm still out at 20 s
+7,6,left-mid,162,254,no,-5,late,pushed_by_jaws,opened low; cylinder nudged; never closed on it
+8,7,left-far-side,104,306,no,-1,late,pushed_by_jaws,opened at table height; cylinder nudged; hovered rest of trial
+9,8,center-next-to-gripper,235,268,no,-37,late,missed_grasp,cylinder under the gripper at start; returned to rest empty
+10,9,center-right-next-to-gripper,327,287,no,-37,late,missed_grasp,hovered over bowl side; never grasped
+11,10,right-near-base,380,376,yes,-34,late,,in bowl; back at rest ~16 s
+12,11,left-mid,163,265,yes,-105,early,,in bowl; back at rest ~11 s
+13,12,left-near-base,130,370,yes,-105,early,,in bowl; back at rest ~12 s
+14,13,left-far-side,82,363,no,-104,early,missed_grasp,opened early; reached but closed beside the cylinder; repeated attempts
+15,14,left-near-base,122,336,yes,-105,early,,in bowl; back at rest ~13 s (ended early with the right arrow)
+16,15,left-far,125,237,yes,-105,early,,"regrasped once, then in bowl; back at rest ~15 s"
+17,16,right-mid,399,269,no,-57,early,missed_grasp,hovered and pecked; arm still out at 20 s
+18,17,right-mid,411,346,yes,-16,late,,in bowl; back at rest ~14 s
+19,18,right-far-side,437,357,no,-30,late,pushed_by_jaws,opened low; cylinder pushed; arm still out at 20 s
+20,19,right-mid,410,309,yes,0,late,,in bowl; back at rest ~14 s

@@ -44,6 +44,8 @@ def main() -> None:
     ap.add_argument("dst_repo_id")
     ap.add_argument("--exclude", type=int, nargs="*", default=[])
     ap.add_argument("--limit", type=int, default=None, help="only the first N kept episodes (testing)")
+    ap.add_argument("--cut-start", nargs="*", default=[], metavar="EP=SECONDS",
+                    help="drop the first SECONDS of episode EP before trimming (e.g. arm still settling into rest)")
     args = ap.parse_args()
 
     if args.dst_root.exists():
@@ -59,6 +61,7 @@ def main() -> None:
     )
     tasks = src.meta.tasks  # index: task string, column task_index
     task_by_index = {int(i): t for t, i in zip(tasks.index, tasks["task_index"])}
+    cut_start = {int(k): float(v) for k, v in (c.split("=") for c in args.cut_start)}
 
     dst = LeRobotDataset.create(
         repo_id=args.dst_repo_id, fps=fps, features=features, root=args.dst_root,
@@ -76,9 +79,11 @@ def main() -> None:
         g = data[data["episode_index"] == i].sort_values("frame_index")
         action = np.stack(g["action"].to_numpy()).astype(np.float32)
         state = np.stack(g["observation.state"].to_numpy()).astype(np.float32)
+        skip = round(cut_start.get(i, 0.0) * fps)
         moving = np.where(np.abs(np.diff(action, axis=0)).sum(1) > MOTION_THRESH)[0]
+        moving = moving[moving >= skip]
         first, last = int(moving[0]), int(moving[-1]) + 1
-        s = max(0, first - round(LEAD_S * fps))
+        s = max(skip, first - round(LEAD_S * fps))
         e = min(len(g), last + round(TAIL_S * fps))
         n = e - s
 
