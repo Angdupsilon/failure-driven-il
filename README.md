@@ -85,7 +85,11 @@ Same task as the SO-101 (cylinder from a taped spot into a bowl, success within 
 
 Scored by eye and checked against the front and wrist camera recordings. The only miss (pass 1, spot 3): the cylinder was placed a little off its spot, the gripper closed on its curved side, and it slid out during the lift. Per-trial CSVs: [`franka/results/`](franka/results/).
 
-Clips (front camera | wrist camera):
+| One pass 2 trial (2x) | The pass 1 miss (1.5x) |
+|---|---|
+| ![Franka grasps the cylinder from spot 1 and places it in the bowl](media/franka_pickplace.gif) | ![The cylinder slips out of an off-centre grasp during the lift](media/franka_slip.gif) |
+
+Full clips (front camera | wrist camera):
 - [media/franka_0_eval_pass2.mp4](media/franka_0_eval_pass2.mp4): all of pass 2 at 2x, 58 s
 - [media/franka_1_p03_slip.mp4](media/franka_1_p03_slip.mp4): the pass 1 miss at real speed, 20 s
 
