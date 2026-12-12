@@ -1,6 +1,8 @@
 # Failure-Driven Data Collection for Real-Robot Imitation Learning
 
-<!-- TODO: GIF here: late-open policy pushing the cylinder → final policy grasping cleanly -->
+![Left: the policy trained on late-open demos opens low and pushes the cylinder away. Right: after adding 20 early-open demos it opens high, grasps and places in the bowl.](media/so101_before_after.gif)
+
+*Same start position, 1.5x speed. Left: + targeted demos (gripper opens low, pushes the cylinder). Right: + 20 early-open demos (clean grasp, into the bowl).*
 
 An end-to-end imitation-learning pipeline on a real **SO-101** arm (teleop → record → train ACT on a DGX Spark → deploy), used to test one question:
 
@@ -67,8 +69,6 @@ Brought up on a PREEMPT_RT control PC with panda-py / libfranka 0.9.2 ([`franka/
 - [x] Triggered a Cartesian reflex on purpose and recovered from it
 - [x] Scripted pick-and-place, **9/10** on a 10-trial eval (below)
 
-<!-- TODO: impedance + reflex-recovery clips -->
-
 ### Scripted pick-and-place
 
 Same task as the SO-101 (cylinder from a taped spot into a bowl, success within 20 s), run by [`franka/pickplace.py`](franka/pickplace.py):
@@ -122,7 +122,5 @@ Datasets (LeRobot format, top + wrist cameras, 30 fps):
 | [so101-pick-bin-baseline](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-baseline) | 47 | Baseline policy |
 | [so101-pick-bin-targeted](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-targeted) | 20 | Demos targeted at baseline failures |
 | [so101-pick-bin-baseline-plus-targeted](https://huggingface.co/datasets/Angdupsilon/so101-pick-bin-baseline-plus-targeted) | 67 | + Targeted policy |
-
-Checkpoints: *(TODO)*
 
 Step-by-step eval procedure: [EVAL.md](EVAL.md).
