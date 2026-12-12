@@ -8,7 +8,7 @@ An end-to-end imitation-learning pipeline on a real **SO-101** arm (teleop → r
 
 (A same-size *random* control set was planned but not run in the time available.)
 
-Alongside it: bring-up and control of a **Franka Emika Panda** from my own code (impedance control, reflex recovery, pick-and-place).
+Alongside it: bring-up and control of a **Franka Emika Panda** from my own code (impedance control, reflex recovery, and a scripted pick-and-place that scored **9/10**).
 
 ## Results
 
@@ -65,9 +65,34 @@ Brought up on a PREEMPT_RT control PC with panda-py / libfranka 0.9.2 ([`franka/
 - [x] Move to the home pose
 - [x] Cartesian impedance control (200 N/m commanded, ~140–200 N/m measured from hand pushes)
 - [x] Triggered a Cartesian reflex on purpose and recovered from it
-- [ ] Force-guarded pick-and-place: descend under impedance until contact, then grasp
+- [x] Scripted pick-and-place, **9/10** on a 10-trial eval (below)
 
 <!-- TODO: impedance + reflex-recovery clips -->
+
+### Scripted pick-and-place
+
+Same task as the SO-101 (cylinder from a taped spot into a bowl, success within 20 s), run by [`franka/pickplace.py`](franka/pickplace.py):
+- **Teach by hand:** the arm goes into free-drive and I guide the fingertips to the bowl and to 5 start spots spread 21–26 cm around it (0.37–0.77 m from the base). The script stores the positions and builds a workspace box from them.
+- **One controller for every move:** Cartesian impedance at 800 N/m and 30 Hz, minimum-jerk waypoints, every target clamped into the box.
+- **Grasp:** a slow descent with a contact guard (it stops if the vertical force jumps), then a grasp whose width must match the cylinder. A miss retries up to twice, 1 cm to either side.
+- **Place:** a slow descent to just above the bowl's rim, release, and a 10 cm/s retreat.
+
+| Eval | Trials | In the bowl | Time per trial |
+|---|---|---|---|
+| Pass 1 | 5 spots | 4/5 | 16.3–17.5 s |
+| Pass 2 | 5 spots | 5/5 | 16.6–17.4 s |
+| **Total** | **10** | **9/10** | all within 20 s, no retries |
+
+Scored by eye and checked against the front and wrist camera recordings. The only miss (pass 1, spot 3): the cylinder was placed a little off its spot, the gripper closed on its curved side, and it slid out during the lift. Per-trial CSVs: [`franka/results/`](franka/results/).
+
+Clips (front camera | wrist camera):
+- [media/franka_0_eval_pass2.mp4](media/franka_0_eval_pass2.mp4): all of pass 2 at 2x, 58 s
+- [media/franka_1_p03_slip.mp4](media/franka_1_p03_slip.mp4): the pass 1 miss at real speed, 20 s
+
+What it took, from the run log:
+- **A finger attachment changed the grasp width.** The 4 cm cylinder reads 26–29 mm between the padded fingers at 30 N, so the width check rejected real grasps until the expected width was re-measured (32 mm).
+- **Trials ran right at the 20 s limit** (18.9–20.0 s). Only the two upward moves (the lift after the grasp and the retreat after the release) were sped up, from 5 to 10 cm/s. Every move toward the table or the bowl stays at 5 cm/s, and trials dropped to 16–17.5 s.
+- **The eval records its own video:** `eval` starts a separate, low-priority camera recorder ([`franka/record_cams.py`](franka/record_cams.py)) so recording can't slow the control loop. Each frame is stamped with the same clock as the run log, so every log line can be found in the video.
 
 ## What broke (selected from the debugging log)
 

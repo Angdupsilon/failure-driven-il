@@ -1,0 +1,6 @@
+position,stage,retries,top_contacts,grasp_width,held_before_release,duration_s,auto_success,error
+p01,home,0,0,0.0256,True,16.59,True,
+p02,home,0,0,0.028,True,16.55,True,
+p03,home,0,0,0.0264,True,17.05,True,
+p04,home,0,0,0.0259,True,17.34,True,
+p05,home,0,0,0.0273,True,17.42,True,
