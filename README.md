@@ -14,7 +14,7 @@ Alongside it: bring-up and control of a **Franka Emika Panda** from my own code 
 
 ## Results
 
-Task: pick a cylinder from a taped grid on the table and place it in a bowl. **Success:** the cylinder ends in the bowl and the arm is back at rest without a collision, within 20 s of the policy starting. Each policy gets 20 trials at the same start positions in the same order, scored from video.
+Task: pick a cylinder from a taped grid on the table and place it in a bowl. **Success:** the cylinder ends in the bowl and the arm is back at rest without a collision, within 20 s of the policy starting. Each policy gets 20 trials on the same taped grid, scored from video. The start positions were meant to match trial by trial, but only 4 of the + targeted policy's 20 trials were within 30 px of the baseline trial with the same number ([eval/targeted_review.md](eval/targeted_review.md)); the two early-open evals placed the cylinder from reference photos of the baseline positions ([EVAL.md](EVAL.md)), but how closely they matched wasn't measured.
 
 | Policy | Training demos | Success |
 |---|---|---|
@@ -23,7 +23,7 @@ Task: pick a cylinder from a taped grid on the table and place it in a bowl. **S
 | **+ 20 targeted + 20 early-open** | 47 + 20 + 20 | **11/20** |
 | + 20 early-open only (ablation) | 47 + 20 | 4/20 |
 
-One eval of 20 trials per policy, so about ±2 trials is noise: the 8 → 11 gain is suggestive, the 11 vs. 4 ablation gap is not noise.
+One eval of 20 trials per policy, so these are small samples. 8 → 11 is within noise (Fisher's exact test, p ≈ 0.53). 11 vs. 4 is the largest gap but still only borderline (p ≈ 0.05): a real difference is likely, not established.
 
 **1. Baseline failure analysis** ([eval/baseline_review.md](eval/baseline_review.md)):
 - All 12 failures were **missed grasps**: the arm reached the cylinder, then hovered or pecked around it without closing.
